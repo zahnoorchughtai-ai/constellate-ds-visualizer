@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constellate</title>
+<meta name="claude:search" content="Constellate, an interactive data structures and algorithms visualizer with a sidebar of topics: list, array, linked lists (singly, doubly, circular), stack, queues, trees (BST, AVL), graphs (BFS, DFS, Kruskal, Prim, Dijkstra), plus step-by-step sorting and searching animations with custom input, comparison and swap counts, time and space complexity tables and a performance comparison chart. Similar to VisuAlgo. Dark galaxy theme with an animated starfield and spiral galaxy background and glossy bubble buttons.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02030a;--surf:rgba(7,10,22,.64);--ink:#f5f7ff;--mut:#aeb8d8;--bd:rgba(200,215,255,.3);--sh:rgba(0,0,0,.45);--dot:rgba(200,215,255,.12);--acc:#bcd4ff;--on:#04060f;--hi:#ffd28a;--ok:#7ee0ff;--bar:#6f9bff;--fh:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#02030a;--surf:rgba(7,10,22,.64);--ink:#f5f7ff;--mut:#aeb8d8;--bd:rgba(200,215,255,.3);--sh:rgba(0,0,0,.45);--dot:rgba(200,215,255,.12);--acc:#bcd4ff;--on:#04060f;--hi:#ffd28a;--ok:#7ee0ff;--bar:#6f9bff}}
+:root[data-theme="dark"]{--bg:#02030a;--surf:rgba(7,10,22,.64);--ink:#f5f7ff;--mut:#aeb8d8;--bd:rgba(200,215,255,.3);--sh:rgba(0,0,0,.45);--dot:rgba(200,215,255,.12);--acc:#bcd4ff;--on:#04060f;--hi:#ffd28a;--ok:#7ee0ff;--bar:#6f9bff}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{position:relative;z-index:1;display:grid;grid-template-columns:272px minmax(0,1fr);gap:22px;padding:16px;min-height:100vh}
+#side{background:var(--surf);backdrop-filter:blur(16px);border:2px solid var(--bd);border-radius:24px;box-shadow:5px 5px 0 var(--sh);padding:20px 12px;display:flex;flex-direction:column;gap:3px;position:sticky;top:16px;height:calc(100vh - 32px);overflow:auto}
+#side h1{font:800 1.35rem var(--fh);letter-spacing:-.02em;margin:0 6px 2px}
+#side h1::before{content:"";display:inline-block;width:24px;height:24px;margin-right:9px;background:radial-gradient(circle,#fff 18%,#ffd28a 72%);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);vertical-align:-6px}
+.tag{margin:0 6px 8px;color:var(--mut);font-size:.85rem}
+#side h2{font:700 .82rem var(--fh);color:var(--mut);margin:16px 8px 5px}
+#side button{text-align:left;background:none;border:2px solid transparent;color:var(--ink);font:500 .95rem "DM Sans",sans-serif;padding:8px 12px;cursor:pointer;border-radius:12px}
+#side button:hover:not(:disabled){background:var(--bg)}
+#side button[aria-current="true"]{background:radial-gradient(120% 140% at 28% 10%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#4577ec,#2a4fc0);color:#fff;border-color:rgba(255,255,255,.4);font-weight:700;box-shadow:inset 0 -5px 10px rgba(5,15,70,.5),0 6px 18px rgba(90,140,255,.5);border-radius:999px}
+#side button:disabled{color:var(--mut);opacity:.6;cursor:not-allowed}
+#work{min-width:0;padding:8px 4px 30px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+#ttl{font:800 2.2rem/1.1 var(--fh);letter-spacing:-.03em;margin:0}
+label.sp{display:flex;gap:10px;align-items:center;background:var(--surf);border:2px solid var(--bd);border-radius:999px;padding:6px 16px;font-weight:700;font-size:.9rem}
+input[type=range]{accent-color:var(--acc);width:110px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+#ctl button{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:11px 26px;color:#fff;font:700 .95rem "DM Sans",sans-serif;cursor:pointer;background:radial-gradient(120% 140% at 28% 10%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#4577ec,#2a4fc0 60%,#1b3489);box-shadow:inset 0 -7px 12px rgba(5,15,70,.55),inset 0 3px 6px rgba(255,255,255,.35),0 8px 24px rgba(90,140,255,.5);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+#ctl button::after{content:"";position:absolute;top:5px;left:14%;width:46%;height:34%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+#ctl button:hover{transform:translateY(-3px) scale(1.05);box-shadow:inset 0 -7px 12px rgba(5,15,70,.55),inset 0 3px 6px rgba(255,255,255,.4),0 14px 30px rgba(90,140,255,.65)}
+#ctl button:active{transform:scale(.95)}
+#ctl button.alt{background:radial-gradient(120% 140% at 28% 10%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 -6px 12px rgba(120,160,255,.2),inset 0 3px 6px rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#ctl input,#ctl select{padding:10px 14px;border:2px solid var(--bd);border-radius:12px;background:var(--surf);color:var(--ink);font:500 .95rem "DM Sans",sans-serif;width:104px}
+#ctl select{width:auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+#stage{min-height:360px;backdrop-filter:blur(8px);background-color:var(--surf);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.5px);background-size:22px 22px;border:2px solid var(--bd);border-radius:24px;box-shadow:6px 6px 0 var(--sh);padding:24px;display:flex;overflow:auto}
+.in{margin:auto}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.box{min-width:60px;padding:10px 12px;background:var(--surf);border:2px solid var(--bd);border-radius:14px;box-shadow:3px 3px 0 var(--sh);text-align:center;font:800 1.1rem var(--fh);transition:background .2s,opacity .2s}
+.box small{display:block;font:500 .7rem "DM Sans",sans-serif;color:var(--mut)}
+.box.hi{background:var(--hi);color:#1b1238}.box.hi small{color:#1b1238}
+.box.ok{background:var(--ok);color:#1b1238}.box.ok small{color:#1b1238}
+.box.dim{opacity:.3}
+.arr{color:var(--acc);font-weight:800;font-size:1.3rem}
+.nul{color:var(--mut);font-style:italic}
+.bars{display:flex;align-items:flex-end;gap:6px;height:300px}
+.bar{width:36px;background:var(--bar);color:var(--on);border:2px solid var(--bd);border-bottom:0;border-radius:10px 10px 0 0;text-align:center;font:800 .78rem var(--fh);padding-top:4px;transition:height .15s}
+.bar.hi{background:var(--hi);color:#1b1238}.bar.ok{background:var(--ok);color:#1b1238}
+svg .nd circle{fill:#0b1226;stroke:var(--bd);stroke-width:2.5}
+svg .nd.hi circle{fill:var(--hi)}
+svg .nd text{fill:var(--ink);font:800 14px var(--fh);text-anchor:middle;dominant-baseline:central}
+svg .nd.hi text{fill:#1b1238}
+svg line{stroke:var(--mut);stroke-width:2}
+#msg{margin:16px 0 0;padding:12px 18px;background:var(--surf);border:2px solid var(--bd);border-radius:14px;font-weight:600;min-height:1.6em}
+#stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+#stats div{background:var(--surf);border:2px solid var(--bd);border-radius:14px;box-shadow:3px 3px 0 var(--sh);padding:8px 16px}
+#stats b{display:block;font:800 1.3rem var(--fh);color:var(--acc)}#stats span{color:var(--mut);font-size:.8rem;font-weight:500}
+table{border-collapse:separate;border-spacing:0;margin-top:14px;background:var(--surf);border:2px solid var(--bd);border-radius:14px;overflow:hidden}
+th,td{padding:9px 16px;text-align:left;font-size:.9rem;border-bottom:1px solid var(--dot)}
+tr:first-child th{background:var(--acc);color:var(--on)}
+tr:last-child th,tr:last-child td{border-bottom:0}
+.cr{display:grid;grid-template-columns:90px 1fr 110px;gap:10px;align-items:center;margin:6px 0}
+.cr i{display:block;height:18px;background:var(--acc);border:2px solid var(--bd);border-radius:8px}.cr b{font-size:.85rem}
+h3{margin:16px 0 4px;font:800 1.05rem var(--fh)}
+@media (max-width:760px){main{grid-template-columns:1fr;padding:10px}#side{position:static;height:auto}#ttl{font-size:1.7rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.ed.ok{stroke:var(--ok);stroke-width:5}.ed.hi{stroke:var(--hi);stroke-width:4}.ed.no{stroke-dasharray:5 5;opacity:.35}
+svg .nd.ok circle{fill:var(--ok)}svg .nd.ok text{fill:#04060f}svg .nd.q circle{stroke:var(--hi);stroke-width:4}
+.wt{fill:var(--ink);font:700 13px var(--fh);text-anchor:middle;paint-order:stroke;stroke:#02030a;stroke-width:4px}
+.dl{fill:var(--hi);font:800 13px var(--fh);text-anchor:middle}.dl.bad{fill:#ff7a9a}
+#side h2.sec{font:800 1.05rem var(--fh);color:var(--ink);margin:20px 8px 4px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+#side h3.sub{font:700 .78rem var(--fh);color:var(--mut);margin:10px 8px 2px}
+.by{margin-top:auto;padding:16px 10px 4px;text-align:center;color:var(--mut);font-size:.8rem;border-top:1px solid var(--bd)}
+.by b{display:block;color:var(--ink);font:800 .95rem var(--fh);margin-top:2px}.by b::before{content:"\2726 ";color:var(--hi)}
+.loop{height:26px;margin:8px 38px 0;border:2px solid var(--acc);border-top:0;border-radius:0 0 22px 22px;position:relative}
+.loop::before{content:"\25B2";position:absolute;left:-9px;top:-13px;color:var(--acc);font-size:.8rem}
+.loop span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:.75rem;color:var(--mut);white-space:nowrap;margin-top:4px}
+.cr.w{grid-template-columns:120px 1fr 160px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main><aside id="side" aria-label="Topics"></aside><section id="work"><div class="top"><h2 id="ttl"></h2><label class="sp">Speed <input id="spd" type="range" min="1" max="10" value="6"></label></div><div id="ctl"></div><div id="stage"></div><p id="msg" role="status"></p><div id="stats"></div><div id="cx" style="overflow:auto"></div></section></main>
+<script>
+const $=s=>document.querySelector(s),stage=$('#stage'),ctl=$('#ctl'),msg=$('#msg'),spd=$('#spd');
+let run=0,busy=false;
+const say=t=>msg.textContent=t;
+const put=h=>stage.innerHTML='<div class="in">'+h+'</div>';
+const sleep=()=>new Promise(r=>setTimeout(r,1100-spd.value*100));
+const step=async my=>{await sleep();if(my!==run)throw 'x'};
+const act=f=>async()=>{if(busy)return;busy=true;const my=run;try{await f(my)}catch(e){if(e!=='x')throw e}finally{if(my===run)busy=false}};
+const B=(t,f,alt)=>{const b=document.createElement('button');b.textContent=t;b.onclick=act(f);if(alt)b.className='alt';ctl.append(b);return b};
+const I=ph=>{const i=document.createElement('input');i.placeholder=ph;i.inputMode='numeric';i.setAttribute('aria-label',ph);ctl.append(i);return i};
+const S=o=>{const s=document.createElement('select');s.innerHTML=o.map(x=>`<option>${x}</option>`).join('');ctl.append(s);return s};
+const num=i=>{const n=parseInt(i.value,10);return isNaN(n)?null:n};
+const rnd=(n,lo,hi)=>Array.from({length:n},()=>lo+Math.floor(Math.random()*(hi-lo+1)));
+const mods={};
+
+mods.Stack=()=>{const a=[],inp=I('value');
+ const draw=h=>put('<div class="col">'+(a.length?a.map((v,i)=>`<div class="box${i===h?' hi':''}">${v}${i===a.length-1?'<small>top</small>':''}</div>`).reverse().join(''):'<span class="nul">Stack is empty</span>')+'</div>');
+ B('Push',async()=>{const v=num(inp);if(v==null)return say('Enter a number first.');if(a.length>=8)return say('Stack overflow: this demo holds 8 items.');a.push(v);draw(a.length-1);say(`push(${v}): added to the top.`);inp.value=''});
+ B('Pop',async()=>{if(!a.length)return say('Stack underflow: nothing to pop.');const v=a.pop();draw();say(`pop(): removed ${v} from the top.`)});
+ B('Peek',async()=>{if(!a.length)return say('Stack is empty.');draw(a.length-1);say(`peek(): top is ${a[a.length-1]}. Nothing removed.`)},1);
+ draw();say('Stack follows LIFO: last in, first out. Push, pop and peek are all O(1).')};
+
+mods.Queue=()=>{const a=[],inp=I('value');
+ const draw=h=>put('<div class="row">'+(a.length?a.map((v,i)=>`<div class="box${i===h?' hi':''}">${v}<small>${i===0?'front':i===a.length-1?'rear':'&nbsp;'}</small></div>`).join('<span class="arr">→</span>'):'<span class="nul">Queue is empty</span>')+'</div>');
+ B('Enqueue',async()=>{const v=num(inp);if(v==null)return say('Enter a number first.');if(a.length>=9)return say('Queue is full: this demo holds 9 items.');a.push(v);draw(a.length-1);say(`enqueue(${v}): added at the rear.`);inp.value=''});
+ B('Dequeue',async()=>{if(!a.length)return say('Queue is empty: nothing to dequeue.');const v=a.shift();draw();say(`dequeue(): removed ${v} from the front.`)});
+ B('Peek front',async()=>{if(!a.length)return say('Queue is empty.');draw(0);say(`front is ${a[0]}.`)},1);
+ draw();say('Queue follows FIFO: first in, first out. Enqueue and dequeue are O(1).')};
+
+mods['Linked List']=()=>{const a=[],inp=I('value');
+ const draw=h=>put('<div class="row">'+a.map((v,i)=>`<div class="box${i===h?' hi':''}">${v}<small>${i===0?'head':'&nbsp;'}</small></div><span class="arr">→</span>`).join('')+'<span class="nul">null</span></div>');
+ const walk=async(my,t)=>{for(let i=0;i<a.length;i++){draw(i);say(`Visiting node ${i} (value ${a[i]})`);await step(my);if(a[i]===t)return i}return -1};
+ const val=()=>{const v=num(inp);if(v==null)say('Enter a number first.');return v};
+ B('Insert head',async()=>{const v=val();if(v==null)return;if(a.length>=9)return say('Demo limit: 9 nodes.');a.unshift(v);draw(0);say(`Inserted ${v} at the head: O(1).`)});
+ B('Insert tail',async my=>{const v=val();if(v==null)return;if(a.length>=9)return say('Demo limit: 9 nodes.');await walk(my,null);a.push(v);draw(a.length-1);say(`Walked to the end and inserted ${v}: O(n).`)});
+ B('Delete value',async my=>{const v=val();if(v==null)return;const i=await walk(my,v);if(i<0){draw();return say(`${v} not found.`)}a.splice(i,1);draw();say(`Deleted ${v} by relinking its neighbours.`)});
+ B('Search',async my=>{const v=val();if(v==null)return;const i=await walk(my,v);if(i<0){draw();return say(`${v} not found after checking every node.`)}say(`Found ${v} at position ${i}.`)},1);
+ B('Reverse',async()=>{a.reverse();draw();say('List reversed by flipping every next pointer: O(n).')},1);
+ draw();say('A linked list is a chain of nodes, each pointing to the next.')};
+
+mods.BST=()=>{let root=null;const inp=I('value');
+ const ins=(n,v)=>{if(!n)return{v};if(v<n.v)n.l=ins(n.l,v);else if(v>n.v)n.r=ins(n.r,v);return n};
+ const del=(n,v)=>{if(!n)return null;if(v<n.v)n.l=del(n.l,v);else if(v>n.v)n.r=del(n.r,v);else{if(!n.l)return n.r;if(!n.r)return n.l;let m=n.r;while(m.l)m=m.l;n.v=m.v;n.r=del(n.r,m.v)}return n};
+ const draw=(hi=[])=>{if(!root)return put('<span class="nul">Tree is empty. Insert a value or add a random tree.</span>');
+  let c=0,md=0;const ns=[];(function f(n,d){if(!n)return;f(n.l,d+1);n.x=c++;n.d=d;md=Math.max(md,d);ns.push(n);f(n.r,d+1)})(root,0);
+  const X=n=>30+n.x*48,Y=n=>30+n.d*70;let s='';
+  ns.forEach(n=>[n.l,n.r].forEach(k=>{if(k)s+=`<line x1="${X(n)}" y1="${Y(n)}" x2="${X(k)}" y2="${Y(k)}"/>`}));
+  ns.forEach(n=>s+=`<g class="nd${hi.includes(n.v)?' hi':''}"><circle cx="${X(n)}" cy="${Y(n)}" r="19"/><text x="${X(n)}" y="${Y(n)}">${n.v}</text></g>`);
+  put(`<svg width="${c*48+12}" height="${(md+1)*70}" role="img" aria-label="Binary search tree">${s}</svg>`)};
+ const trace=async(my,v)=>{let n=root,seen=[];while(n){seen.push(n.v);draw(seen);say(`Compare ${v} with ${n.v}: go ${v===n.v?'nowhere, match':v<n.v?'left':'right'}.`);await step(my);if(v===n.v)return true;n=v<n.v?n.l:n.r}return false};
+ const val=()=>{const v=num(inp);if(v==null)say('Enter a number first.');return v};
+ B('Insert',async my=>{const v=val();if(v==null)return;if(await trace(my,v)){return say(`${v} already exists. BST keeps unique keys.`)}root=ins(root,v);draw([v]);say(`Inserted ${v} as a new leaf.`);inp.value=''});
+ B('Search',async my=>{const v=val();if(v==null)return;const f=await trace(my,v);say(f?`Found ${v}.`:`${v} is not in the tree.`)},1);
+ B('Delete',async my=>{const v=val();if(v==null)return;if(!await trace(my,v))return say(`${v} is not in the tree.`);root=del(root,v);draw();say(`Deleted ${v}.`)},1);
+ const walks={Inorder:(n,o)=>{if(n){walks.Inorder(n.l,o);o.push(n.v);walks.Inorder(n.r,o)}},Preorder:(n,o)=>{if(n){o.push(n.v);walks.Preorder(n.l,o);walks.Preorder(n.r,o)}},Postorder:(n,o)=>{if(n){walks.Postorder(n.l,o);walks.Postorder(n.r,o);o.push(n.v)}}};
+ const sel=S(['Inorder','Preorder','Postorder','Level order']);
+ B('Traverse',async my=>{if(!root)return say('Tree is empty.');const o=[];if(sel.value==='Level order'){const q=[root];while(q.length){const n=q.shift();o.push(n.v);n.l&&q.push(n.l);n.r&&q.push(n.r)}}else walks[sel.value](root,o);
+  for(let i=0;i<o.length;i++){draw(o.slice(0,i+1));say(`${sel.value}: ${o.slice(0,i+1).join(', ')}`);await step(my)}},1);
+ B('Min and max',async my=>{if(!root)return say('Tree is empty.');let n=root,seen=[];while(n.l){seen.push(n.v);draw(seen);say('Keep going left to find the minimum');await step(my);n=n.l}const mn=n.v;seen=[];n=root;while(n.r){seen.push(n.v);draw(seen);say('Keep going right to find the maximum');await step(my);n=n.r}draw([mn,n.v]);say(`Minimum is ${mn}, maximum is ${n.v}.`)},1);
+ B('Height and size',async()=>{const ht=n=>n?1+Math.max(ht(n.l),ht(n.r)):0,sz=n=>n?1+sz(n.l)+sz(n.r):0,lf=n=>n?(!n.l&&!n.r?1:lf(n.l)+lf(n.r)):0;stats({Height:ht(root),Nodes:sz(root),Leaves:lf(root)});say('Height counts levels. Leaves are nodes with no children.')},1);
+ B('Random tree',async()=>{root=null;rnd(8,5,95).forEach(v=>root=ins(root,v));draw();say('Random tree built with 8 inserts.')},1);
+ B('Clear',async()=>{root=null;draw();say('Tree cleared.')},1);
+ draw();say('Smaller values go left, larger go right. Search, insert and delete are O(h), where h is the height.')};
+
+mods['Priority Queue']=()=>{const h=[],inp=I('value');
+ const draw=(hi=[])=>put('<div class="row">'+(h.length?h.map((v,i)=>`<div class="box${hi.includes(i)?' hi':''}">${v}<small>${i===0?'min':i}</small></div>`).join(''):'<span class="nul">Queue is empty</span>')+'</div>');
+ B('Enqueue',async my=>{const v=num(inp);if(v==null)return say('Enter a number first.');if(h.length>=12)return say('Demo limit: 12 items.');h.push(v);let i=h.length-1;draw([i]);say(`Added ${v} at the end of the heap.`);await step(my);
+  while(i>0){const p=(i-1)>>1;draw([i,p]);say(`Compare ${h[i]} with its parent ${h[p]}`);await step(my);if(h[i]<h[p]){[h[i],h[p]]=[h[p],h[i]];i=p;draw([i]);say('Swap up (sift up).');await step(my)}else break}
+  draw();say(`${v} placed. The smallest value stays at the front.`);inp.value=''});
+ B('Extract min',async my=>{if(!h.length)return say('Queue is empty.');const m=h[0],l=h.pop();if(h.length){h[0]=l;let i=0;draw([0]);say(`Removed ${m}. The last item moves to the root.`);await step(my);
+  for(;;){let s=i;const L=2*i+1,R=L+1;if(L<h.length&&h[L]<h[s])s=L;if(R<h.length&&h[R]<h[s])s=R;if(s===i)break;draw([i,s]);say(`Swap ${h[i]} with smaller child ${h[s]} (sift down).`);await step(my);[h[i],h[s]]=[h[s],h[i]];i=s}}
+  draw();say(`Extracted ${m}, the minimum.`)},1);
+ B('Peek min',async()=>{if(!h.length)return say('Queue is empty.');draw([0]);say(`Highest priority (smallest value) is ${h[0]}. Nothing removed.`)},1);
+ B('Clear',async()=>{h.length=0;draw();say('Queue cleared.')},1);
+ draw();say('A priority queue always serves the smallest value first. It is stored as a binary min-heap in an array. Insert and extract are O(log n).')};
+
+const CX={Bubble:['O(n)','O(n²)','O(n²)','O(1)'],Selection:['O(n²)','O(n²)','O(n²)','O(1)'],Insertion:['O(n)','O(n²)','O(n²)','O(1)'],Merge:['O(n log n)','O(n log n)','O(n log n)','O(n)'],Quick:['O(n log n)','O(n log n)','O(n²)','O(log n)'],Linear:['O(1)','O(n)','O(n)','O(1)'],Binary:['O(1)','O(log n)','O(log n)','O(1)']};
+const cxTbl=ks=>'<table><tr><th>Algorithm</th><th>Best case</th><th>Average case</th><th>Worst case</th><th>Space</th></tr>'+ks.map(k=>`<tr><th>${k}</th>${CX[k].map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')+'</table>';
+const stats=o=>$('#stats').innerHTML=Object.entries(o).map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
+const parse=t=>t.split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite);
+const swp=(a,i,j,st)=>{[a[i],a[j]]=[a[j],a[i]];st.s++};
+const ALG={
+Bubble:function*(a,st){const n=a.length,d=[];for(let i=0;i<n-1;i++){let w=0;for(let j=0;j<n-1-i;j++){st.c++;yield[[j,j+1],d,`Compare ${a[j]} and ${a[j+1]}`];if(a[j]>a[j+1]){swp(a,j,j+1,st);w=1;yield[[j,j+1],d,'Swap']}}d.push(n-1-i);if(!w)break}},
+Selection:function*(a,st){const n=a.length,d=[];for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++){st.c++;yield[[m,j],d,`Looking for the minimum: ${a[m]} vs ${a[j]}`];if(a[j]<a[m])m=j}if(m!==i){swp(a,i,m,st);yield[[i,m],d,'Swap the minimum into place']}d.push(i)}},
+Insertion:function*(a,st){for(let i=1;i<a.length;i++){let j=i;while(j>0){st.c++;yield[[j-1,j],[],`Compare ${a[j-1]} and ${a[j]}`];if(a[j-1]>a[j]){swp(a,j-1,j,st);yield[[j-1,j],[],'Shift left'];j--}else break}}},
+Merge:function*(a,st){function*ms(l,r){if(l>=r)return;const m=(l+r)>>1;yield*ms(l,m);yield*ms(m+1,r);const L=a.slice(l,m+1),R=a.slice(m+1,r+1);let i=0,j=0,k=l;while(i<L.length||j<R.length){let t;if(j>=R.length)t=L[i++];else if(i>=L.length)t=R[j++];else{st.c++;t=L[i]<=R[j]?L[i++]:R[j++]}a[k]=t;st.s++;yield[[k],[],`Merge positions ${l} to ${r}: write ${t} at ${k}`];k++}}yield*ms(0,a.length-1)},
+Quick:function*(a,st){const d=[];function*qs(l,h){if(l>h)return;if(l===h){d.push(l);return}const p=a[h];let i=l;for(let j=l;j<h;j++){st.c++;yield[[j,h],d,`Compare ${a[j]} with pivot ${p}`];if(a[j]<p){swp(a,i,j,st);i++;yield[[i-1,j],d,'Move smaller value left']}}swp(a,i,h,st);d.push(i);yield[[i,h],d,`Pivot ${p} is in its final place`];yield*qs(l,i-1);yield*qs(i+1,h)}yield*qs(0,a.length-1)},
+Heap:function*(a,st){const n=a.length,d=[];function*sift(i,m){for(;;){const l=2*i+1,r=l+1;let b=i;if(l<m){st.c++;yield[[l,b],d,`Compare ${a[l]} with ${a[b]}`];if(a[l]>a[b])b=l}if(r<m){st.c++;yield[[r,b],d,`Compare ${a[r]} with ${a[b]}`];if(a[r]>a[b])b=r}if(b===i)return;swp(a,i,b,st);yield[[i,b],d,'Swap down the heap'];i=b}}for(let i=(n>>1)-1;i>=0;i--)yield*sift(i,n);for(let e=n-1;e>0;e--){swp(a,0,e,st);d.push(e);yield[[0,e],d,`Move the maximum ${a[e]} to its final place`];yield*sift(0,e)}},
+Shell:function*(a,st){const n=a.length;for(let g=n>>1;g>0;g>>=1)for(let i=g;i<n;i++){let j=i;while(j>=g){st.c++;yield[[j-g,j],[],`Gap ${g}: compare ${a[j-g]} and ${a[j]}`];if(a[j-g]>a[j]){swp(a,j-g,j,st);j-=g}else break}}}};
+const timeIt=(k,arr)=>{const n=arr.length,reps=n<=20?500:n<=100?20:1;let st;const t0=performance.now();for(let r=0;r<reps;r++){st={c:0,s:0};for(const _ of ALG[k]([...arr],st));}return{...st,ms:(performance.now()-t0)/reps}};
+
+function sortMod(k){const inp=I('numbers');inp.style.width='250px';inp.value='38, 12, 77, 5, 61, 24, 90, 43, 8, 55';let a=[];
+ const draw=(c=[],d=[])=>{const mn=Math.min(...a),mx=Math.max(...a);put('<div class="bars">'+a.map((v,i)=>`<div class="bar${c.includes(i)?' hi':''}${d.includes(i)?' ok':''}" style="height:${30+(v-mn)/(mx-mn||1)*250}px">${v}</div>`).join('')+'</div>')};
+ const load=()=>{const p=parse(inp.value);if(p.length<2||p.length>20){say('Enter 2 to 20 numbers separated by commas.');return false}a=p;draw();return true};
+ inp.oninput=()=>{if(!busy)load()};
+ B('Sort',async my=>{if(!load())return;const st={c:0,s:0},t=timeIt(k,a);let n=0;
+  for(const[c,d,l]of ALG[k](a,st)){draw(c,d);say(l);stats({Comparisons:st.c,'Swaps or writes':st.s,'Execution time':t.ms.toFixed(3)+' ms',Steps:++n});await step(my)}
+  draw([],a.map((_,i)=>i));say(`Sorted: ${st.c} comparisons, ${st.s} swaps or writes.`)});
+ B('Random data',async()=>{inp.value=rnd(12,5,99).join(', ');load();say('Random data loaded.')},1);
+ $('#cx').innerHTML=cxTbl([k]);load();say(`Type your own numbers, then press Sort. Execution time is measured without the animation delay.`)}
+
+function searchMod(k){const inp=I('numbers');inp.style.width='250px';inp.value='4, 9, 15, 22, 31, 38, 47, 56, 63, 71';const tg=I('target');let a=[];
+ const FN={Linear:(a,v)=>{let c=0;const p=[];for(let i=0;i<a.length;i++){c++;p.push([i,0,a.length-1]);if(a[i]===v)return{i,c,p}}return{i:-1,c,p}},
+  Binary:(a,v)=>{let lo=0,hi=a.length-1,c=0;const p=[];while(lo<=hi){const m=(lo+hi)>>1;c++;p.push([m,lo,hi]);if(a[m]===v)return{i:m,c,p};if(a[m]<v)lo=m+1;else hi=m-1}return{i:-1,c,p}},
+  Jump:(a,v)=>{const n=a.length,m=Math.floor(Math.sqrt(n)),p=[];let c=0,pr=0,s=m;while(pr<n){const i=Math.min(s,n)-1;c++;p.push([i,pr,i]);if(a[i]>=v)break;pr=s;s+=m}const e=Math.min(s,n)-1;for(let i=pr;i<=e;i++){c++;p.push([i,pr,e]);if(a[i]===v)return{i,c,p}}return{i:-1,c,p}},
+  Interpolation:(a,v)=>{let lo=0,hi=a.length-1,c=0;const p=[];while(lo<=hi&&v>=a[lo]&&v<=a[hi]){const pos=a[hi]===a[lo]?lo:lo+Math.floor((v-a[lo])*(hi-lo)/(a[hi]-a[lo]));c++;p.push([pos,lo,hi]);if(a[pos]===v)return{i:pos,c,p};if(a[pos]<v)lo=pos+1;else hi=pos-1}return{i:-1,c,p}}}[k];
+ const draw=(h=-1,f=-1,lo=0,hi=a.length-1)=>put('<div class="row">'+a.map((v,i)=>`<div class="box${i===h?' hi':''}${i===f?' ok':''}${i<lo||i>hi?' dim':''}">${v}<small>${i}</small></div>`).join('')+'</div>');
+ const load=()=>{const p=parse(inp.value);if(p.length<2||p.length>16){say('Enter 2 to 16 numbers separated by commas.');return false}if(k!=='Linear'&&p.some((v,i)=>i&&v<p[i-1])){p.sort((x,y)=>x-y);inp.value=p.join(', ')}a=p;draw();return true};
+ inp.oninput=()=>{if(!busy)load()};
+ B(`Run ${k.toLowerCase()} search`,async my=>{if(!load())return;const v=num(tg);if(v==null)return say('Enter a target number first.');
+  const R=FN(a,v),t0=performance.now();for(let r=0;r<3000;r++)FN(a,v);const ms=(performance.now()-t0)/3000;let n=0;
+  for(const[m,lo,hi]of R.p){draw(m,-1,lo,hi);say(`Is ${a[m]} equal to ${v}?${k==='Binary'&&a[m]!==v?(v<a[m]?' No, search the left half.':' No, search the right half.'):''}`);stats({Comparisons:++n,'Execution time':ms.toFixed(4)+' ms'});await step(my)}
+  if(R.i>=0)draw(-1,R.i);else draw(-1,-1,1,0);say(R.i>=0?`Found ${v} at index ${R.i} after ${R.c} comparisons.`:`${v} is not in the array (${R.c} comparisons).`)});
+ $('#cx').innerHTML=cxTbl([k]);load();say({Linear:'Linear search checks every item from the start.',Binary:'Binary search halves the sorted range at every step.',Jump:'Jump search hops ahead in blocks of about the square root of n, then scans one block.',Interpolation:'Interpolation search guesses the position from the value, like finding a name in a phone book.'}[k]+(k==='Linear'?'':' Your numbers are sorted automatically.'))}
+
+mods.Complexity=()=>{const D=[['Array','O(1)','O(n)','O(n)','O(n)'],['Stack','O(n)','O(n)','O(1)','O(1)'],['Queue','O(n)','O(n)','O(1)','O(1)'],['Priority queue (heap)','O(1) for min','O(n)','O(log n)','O(log n)'],['Linked list','O(n)','O(n)','O(1) at head','O(n)'],['BST, average','O(log n)','O(log n)','O(log n)','O(log n)'],['BST, worst case','O(n)','O(n)','O(n)','O(n)'],['AVL tree','O(log n)','O(log n)','O(log n)','O(log n)']];
+ put('<div style="max-width:100%;overflow:auto"><h3>Algorithms</h3>'+cxTbl(Object.keys(CX))+'<h3>Data structure operations (space is O(n) for all)</h3><table><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th></tr>'+D.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table></div>');say('Best, average and worst case for every algorithm in this project.')};
+
+mods.Compare=()=>{const sz=S([50,100,200,400]);sz.value=100;const pat=S(['Random','Sorted','Reversed']);
+ B('Run comparison',async()=>{const n=+sz.value;const b=rnd(n,1,1000);if(pat.value==='Sorted')b.sort((x,y)=>x-y);if(pat.value==='Reversed')b.sort((x,y)=>y-x);
+  const R=Object.keys(ALG).map(k=>({k,...timeIt(k,b)}));
+  const ch=(t,key,f)=>{const mx=Math.max(...R.map(r=>r[key]))||1;return `<h3>${t}</h3>`+R.map(r=>`<div class="cr"><span>${r.k}</span><i style="width:${Math.max(1,r[key]/mx*100)}%"></i><b>${f(r[key])}</b></div>`).join('')};
+  put('<div style="width:min(720px,78vw)">'+ch('Comparisons','c',x=>x)+ch('Swaps or writes','s',x=>x)+ch('Execution time','ms',x=>x.toFixed(3)+' ms')+'</div>');say(`${n} ${pat.value.toLowerCase()} numbers, the same input for every algorithm.`)});
+ put('<span class="nul">Choose a size and data order, then press Run comparison.</span>');say('Compare all sorting algorithms on the same input.')};
+
+const EDG=[[0,1],[0,2],[1,2],[1,3],[2,3],[1,4],[3,4],[3,5],[2,5],[4,6],[5,6],[4,5]],P=[[70,170],[190,60],[190,280],[330,170],[460,60],[460,280],[580,170]],LB='ABCDEFG';
+Object.assign(CX,{BFS:['O(V+E)','O(V+E)','O(V+E)','O(V)'],DFS:['O(V+E)','O(V+E)','O(V+E)','O(V)'],Kruskal:['O(E log E)','O(E log E)','O(E log E)','O(V)'],Dijkstra:['O((V+E) log V)','O((V+E) log V)','O((V+E) log V)','O(V)']});
+function gframes(k,s,wt){const adj=LB.split('').map(()=>[]);EDG.forEach(([a,b],i)=>{adj[a].push([b,i,wt[i]]);adj[b].push([a,i,wt[i]])});
+ const N={},E={},Dd={},F=[],snap=t=>F.push({n:{...N},e:{...E},d:{...Dd},t});
+ if(k==='BFS'){const Q=[s];N[s]='q';snap(`Start at ${LB[s]}. Queue: ${LB[s]}`);while(Q.length){const u=Q.shift();N[u]='hi';snap(`Visit ${LB[u]}`);for(const[v,i]of adj[u])if(!N[v]){N[v]='q';E[i]='ok';Q.push(v);snap(`Discover ${LB[v]} from ${LB[u]}. Queue: ${Q.map(q=>LB[q]).join(', ')}`)}N[u]='ok'}snap('BFS finished: nodes were visited level by level.')}
+ else if(k==='DFS'){const go=u=>{N[u]='hi';snap(`Visit ${LB[u]}`);for(const[v,i]of adj[u])if(!N[v]){E[i]='ok';snap(`Go deeper: ${LB[u]} to ${LB[v]}`);go(v);N[u]='hi';snap(`Backtrack to ${LB[u]}`)}N[u]='ok'};go(s);snap('DFS finished: it went as deep as possible before backtracking.')}
+ else if(k==='Kruskal'){const p=LB.split('').map((_,i)=>i),f=x=>p[x]===x?x:(p[x]=f(p[x])),o=EDG.map((_,i)=>i).sort((a,b)=>wt[a]-wt[b]);snap('Take edges from cheapest to costliest. Add an edge only if it does not form a cycle.');let c=0;
+  for(const i of o){const[a,b]=EDG[i];E[i]='hi';snap(`Check edge ${LB[a]}-${LB[b]} (weight ${wt[i]})`);if(f(a)!==f(b)){p[f(a)]=f(b);E[i]='ok';N[a]=N[b]='ok';c++;snap(`Added ${LB[a]}-${LB[b]}: no cycle`)}else{E[i]='no';snap(`Skipped ${LB[a]}-${LB[b]}: it would form a cycle`)}if(c===6)break}snap('Minimum spanning tree complete: 6 edges connect all 7 nodes.')}
+ else if(k==='Prim'){const inT=[];inT[s]=1;N[s]='ok';snap(`Start the tree at ${LB[s]}.`);for(let c=0;c<6;c++){let b=-1;EDG.forEach(([x,y],i)=>{if(!!inT[x]!==!!inT[y]&&(b<0||wt[i]<wt[b]))b=i});const[x,y]=EDG[b],nw=inT[x]?y:x;E[b]='hi';snap(`Cheapest edge leaving the tree: ${LB[x]}-${LB[y]} (weight ${wt[b]})`);inT[nw]=1;N[nw]='ok';E[b]='ok';snap(`Add ${LB[nw]} to the tree`)}snap('Minimum spanning tree complete (Prim).')}
+ else{const d=LB.split('').map(()=>Infinity),pe=[],dn=[];d[s]=0;Dd[s]=0;snap(`Start at ${LB[s]} with distance 0.`);
+  for(let r=0;r<7;r++){let u=-1;d.forEach((x,i)=>{if(!dn[i]&&(u<0||x<d[u]))u=i});dn[u]=1;N[u]='hi';snap(`Pick ${LB[u]}, the closest unfinished node (distance ${d[u]})`);
+   for(const[v,i,w]of adj[u])if(!dn[v]&&d[u]+w<d[v]){if(pe[v]!=null)delete E[pe[v]];d[v]=d[u]+w;pe[v]=i;Dd[v]=d[v];E[i]='hi';snap(`Shorter path to ${LB[v]} through ${LB[u]}: ${d[v]}`)}
+   N[u]='ok';if(pe[u]!=null)E[pe[u]]='ok'}snap(`Shortest distances from ${LB[s]}: `+d.map((x,i)=>LB[i]+'='+x).join(', '))}
+ return F}
+function graphMod(kind){let wt=[4,2,5,10,3,8,11,6,9,7,2,12];const al=kind==='BFS and DFS'?S(['BFS','DFS']):null,st=kind==='Kruskal'?null:S(LB.split('').map(c=>'Start '+c)),algo=()=>al?al.value:kind;
+ const draw=(f,k)=>{const sw=k==='Kruskal'||k==='Dijkstra'||k==='Prim';let s='';EDG.forEach(([a,b],i)=>{const A=P[a],B=P[b];s+=`<line class="ed ${f.e[i]||''}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;if(sw)s+=`<text class="wt" x="${(A[0]+B[0])/2}" y="${(A[1]+B[1])/2-5}">${wt[i]}</text>`});
+  P.forEach((p,i)=>{s+=`<g class="nd ${f.n[i]||''}"><circle cx="${p[0]}" cy="${p[1]}" r="21"/><text x="${p[0]}" y="${p[1]}">${LB[i]}</text></g>`;if(f.d[i]!=null)s+=`<text class="dl" x="${p[0]}" y="${p[1]+38}">${f.d[i]}</text>`});
+  put(`<svg width="650" height="340" viewBox="0 0 650 340" role="img" aria-label="Weighted graph with 7 nodes">${s}</svg>`)};
+ const blank={n:{},e:{},d:{}},show=()=>{$('#cx').innerHTML=cxTbl([algo()]);draw(blank,algo())};if(al)al.onchange=()=>{show();say(al.value==='BFS'?'BFS explores neighbours first, using a queue.':'DFS goes deep first, using a stack or recursion.')};
+ B('Run',async my=>{const k=algo(),F=gframes(k,st?st.selectedIndex:0,wt);for(const f of F){draw(f,k);say(f.t);const o=Object.values(f.n),ok=Object.entries(f.e).filter(([,v])=>v==='ok');
+  stats(k==='Kruskal'||k==='Prim'?{'Edges added':ok.length,'Total weight':ok.reduce((a,[i])=>a+wt[i],0)}:k==='Dijkstra'?{'Nodes finished':o.filter(x=>x==='ok').length}:{'Nodes visited':o.filter(x=>x==='ok'||x==='hi').length});await step(my)}});
+ if(kind!=='BFS and DFS')B('New weights',async()=>{wt=EDG.map(()=>1+Math.floor(Math.random()*19));draw(blank,algo());say('New random edge weights.')},1);
+ B('Adjacency list',async()=>{const ad=LB.split('').map(()=>[]);EDG.forEach(([a,b],i)=>{ad[a].push(LB[b]+' ('+wt[i]+')');ad[b].push(LB[a]+' ('+wt[i]+')')});put('<table><tr><th>Node</th><th>Neighbours (weight)</th></tr>'+ad.map((l,i)=>`<tr><th>${LB[i]}</th><td>${l.join(', ')}</td></tr>`).join('')+'</table>');say('Adjacency list of this graph. Press Run to return to the animation.')},1);
+ show();say({'BFS and DFS':'Pick BFS or DFS and a start node, then press Run.',Prim:'Prim grows one tree from the start node, always adding the cheapest edge that leaves it.',Kruskal:'Kruskal builds a minimum spanning tree by adding the cheapest edge that makes no cycle.',Dijkstra:'Dijkstra finds the shortest distance from the start node to every other node. Gold numbers are distances.'}[kind])}
+mods['Graph Traversal']=()=>graphMod('BFS and DFS');mods['Minimum Spanning Tree (Kruskal)']=()=>graphMod('Kruskal');mods['Minimum Spanning Tree (Prim)']=()=>graphMod('Prim');mods['Dijkstra Shortest Path']=()=>graphMod('Dijkstra');
+
+mods['AVL Tree and Balance Factor']=()=>{let root=null;const inp=I('value'),H=n=>n?n.h:0,upd=n=>n.h=1+Math.max(H(n.l),H(n.r)),bf=n=>n?H(n.l)-H(n.r):0,fm=b=>b>0?'+'+b:b;
+ const rR=y=>{const x=y.l;y.l=x.r;x.r=y;upd(y);upd(x);return x},rL=x=>{const y=x.r;x.r=y.l;y.l=x;upd(x);upd(y);return y};
+ const sil=(n,v)=>{if(!n)return{v,h:1};if(v<n.v)n.l=sil(n.l,v);else if(v>n.v)n.r=sil(n.r,v);else return n;upd(n);const b=bf(n);if(b>1){if(bf(n.l)<0)n.l=rL(n.l);return rR(n)}if(b<-1){if(bf(n.r)>0)n.r=rR(n.r);return rL(n)}return n};
+ const draw=(hi=[])=>{if(!root)return put('<span class="nul">Tree is empty. Insert a value or add a random tree.</span>');let c=0,md=0;const ns=[];(function f(n,d){if(!n)return;f(n.l,d+1);n.x=c++;n.d=d;md=Math.max(md,d);ns.push(n);f(n.r,d+1)})(root,0);
+  const X=n=>30+n.x*50,Y=n=>28+n.d*76;let s='';ns.forEach(n=>[n.l,n.r].forEach(k=>{if(k)s+=`<line x1="${X(n)}" y1="${Y(n)}" x2="${X(k)}" y2="${Y(k)}"/>`}));
+  ns.forEach(n=>{const b=bf(n);s+=`<g class="nd${hi.includes(n.v)?' hi':''}"><circle cx="${X(n)}" cy="${Y(n)}" r="19"/><text x="${X(n)}" y="${Y(n)}">${n.v}</text></g><text class="dl${Math.abs(b)>1?' bad':''}" x="${X(n)}" y="${Y(n)+34}">${fm(b)}</text>`});
+  put(`<svg width="${c*50+12}" height="${(md+1)*76+18}" role="img" aria-label="AVL tree with balance factors">${s}</svg>`)};
+ B('Insert',async my=>{const v=num(inp);if(v==null)return say('Enter a number first.');const path=[];let n=root;while(n){if(v===n.v)return say(`${v} already exists.`);path.push(n);n=v<n.v?n.l:n.r}
+  const nn={v,h:1};if(!path.length)root=nn;else{const p=path[path.length-1];if(v<p.v)p.l=nn;else p.r=nn}path.push(nn);for(let i=path.length-2;i>=0;i--)upd(path[i]);
+  draw([v]);say(`Inserted ${v} as a leaf. Now check balance factors on the way up.`);await step(my);
+  for(let i=path.length-2;i>=0;i--){const z=path[i],b=bf(z);if(Math.abs(b)>1){draw([z.v]);const k=b>1?(bf(z.l)>=0?'Left-Left':'Left-Right'):(bf(z.r)<=0?'Right-Right':'Right-Left');
+   say(`Node ${z.v} is unbalanced (balance factor ${fm(b)}). Case: ${k}.`);await step(my);let nr;if(k==='Left-Left')nr=rR(z);else if(k==='Right-Right')nr=rL(z);else if(k==='Left-Right'){z.l=rL(z.l);nr=rR(z)}else{z.r=rR(z.r);nr=rL(z)}
+   const par=path[i-1];if(!par)root=nr;else if(par.l===z)par.l=nr;else par.r=nr;for(let j=i-1;j>=0;j--)upd(path[j]);draw([nr.v]);
+   say(`Fixed with ${k==='Left-Left'?'a right rotation':k==='Right-Right'?'a left rotation':'a double rotation'}. ${nr.v} is the new subtree root.`);inp.value='';return}}
+  draw();say(`${v} inserted. All balance factors are -1, 0 or +1, so no rotation is needed.`);inp.value=''});
+ const dl=(n,v)=>{if(!n)return null;if(v<n.v)n.l=dl(n.l,v);else if(v>n.v)n.r=dl(n.r,v);else{if(!n.l||!n.r)return n.l||n.r;let m=n.r;while(m.l)m=m.l;n.v=m.v;n.r=dl(n.r,m.v)}upd(n);const b=bf(n);if(b>1){if(bf(n.l)<0)n.l=rL(n.l);return rR(n)}if(b<-1){if(bf(n.r)>0)n.r=rR(n.r);return rL(n)}return n};
+ const tr=async(my,v)=>{let n=root,seen=[];while(n){seen.push(n.v);draw(seen);say(`Compare ${v} with ${n.v}`);await step(my);if(v===n.v)return true;n=v<n.v?n.l:n.r}return false};
+ B('Delete',async my=>{const v=num(inp);if(v==null)return say('Enter a number first.');if(!await tr(my,v))return say(`${v} is not in the tree.`);root=dl(root,v);draw();say(`Deleted ${v}. Balance factors were rechecked on the way up and rotations applied where needed.`)},1);
+ B('Search',async my=>{const v=num(inp);if(v==null)return say('Enter a number first.');say((await tr(my,v))?`Found ${v}.`:`${v} is not in the tree.`)},1);
+ const tv=(n,k,o)=>{if(!n)return;if(k==='Preorder')o.push(n.v);tv(n.l,k,o);if(k==='Inorder')o.push(n.v);tv(n.r,k,o);if(k==='Postorder')o.push(n.v)},sel=S(['Inorder','Preorder','Postorder','Level order']);
+ B('Traverse',async my=>{if(!root)return say('Tree is empty.');const o=[];if(sel.value==='Level order'){const q=[root];while(q.length){const n=q.shift();o.push(n.v);n.l&&q.push(n.l);n.r&&q.push(n.r)}}else tv(root,sel.value,o);for(let i=0;i<o.length;i++){draw(o.slice(0,i+1));say(`${sel.value}: ${o.slice(0,i+1).join(', ')}`);await step(my)}},1);
+ B('Height and balance',async()=>{stats({Height:H(root),'Root balance factor':fm(bf(root)),'Is balanced':'Yes'});say('Height counts levels. An AVL tree keeps every balance factor at -1, 0 or +1.')},1);
+ B('Random tree',async()=>{root=null;rnd(8,5,95).forEach(v=>root=sil(root,v));draw();say('Random AVL tree built. It stays balanced after every insert.')},1);
+ B('Clear',async()=>{root=null;draw();say('Tree cleared.')},1);
+ draw();say('Balance factor = height of left subtree minus height of right subtree. Try inserting 10, 20, 30 in order to see a rotation.')};
+
+Object.assign(CX,{Heap:['O(n log n)','O(n log n)','O(n log n)','O(1)'],Shell:['O(n log n)','O(n log² n)','O(n²)','O(1)'],Jump:['O(1)','O(√n)','O(√n)','O(1)'],Interpolation:['O(1)','O(log log n)','O(n)','O(1)'],Prim:['O(E log V)','O(E log V)','O(E log V)','O(V)']});
+const L2=Math.log2,OPS={'O(1)':n=>1,'O(log n)':n=>L2(n),'O(log log n)':n=>L2(Math.max(2,L2(n))),'O(√n)':n=>Math.sqrt(n),'O(n)':n=>n,'O(n log n)':n=>n*L2(n),'O(n log² n)':n=>n*L2(n)**2,'O(n²)':n=>n*n,'O(V+E)':n=>3*n,'O((V+E) log V)':n=>3*n*L2(n),'O(E log E)':n=>2*n*L2(2*n),'O(E log V)':n=>2*n*L2(n)};
+
+function arrMod(kind){const isA=kind==='Array',CAP=10;let a=isA?[12,45,7,23,56]:[12,45,7,23];const idx=I('index'),val=I('value');
+ const box=(v,i,h,f)=>`<div class="box${h.includes(i)?' hi':''}${f===i?' ok':''}">${v}<small>${i}</small></div>`;
+ const draw=(h=[],f=-1)=>{put('<div class="row">'+(isA?Array.from({length:CAP},(_,i)=>i<a.length?box(a[i],i,h,f):`<div class="box dim">·<small>${i}</small></div>`).join(''):a.length?a.map((v,i)=>box(v,i,h,f)).join(''):'<span class="nul">List is empty</span>')+'</div>');stats({Size:a.length,...(isA?{Capacity:CAP}:{}),'Is empty':a.length?'No':'Yes'})};
+ const gi=m=>{const i=num(idx);if(i==null){say('Enter an index first.');return null}if(i<0||i>m){say(`Index must be between 0 and ${m}.`);return null}return i},gv=()=>{const x=num(val);if(x==null)say('Enter a value first.');return x},full=()=>{if(isA&&a.length>=CAP){say('Array is full (capacity 10).');return 1}if(a.length>=14){say('Demo limit: 14 items.');return 1}};
+ B('Insert at index',async my=>{const i=gi(a.length),v=gv();if(i==null||v==null||full())return;a.push(0);for(let j=a.length-1;j>i;j--){a[j]=a[j-1];draw([j,j-1]);say(`Shift ${a[j]} one place right`);await step(my)}a[i]=v;draw([i]);say(`Inserted ${v} at index ${i}. Shifting makes this O(n).`)});
+ B('Append',async()=>{const v=gv();if(v==null||full())return;a.push(v);draw([a.length-1]);say(`Appended ${v} at the end: O(1).`);val.value=''});
+ B('Delete at index',async my=>{const i=gi(a.length-1);if(i==null)return;const d=a[i];for(let j=i;j<a.length-1;j++){a[j]=a[j+1];draw([j,j+1]);say(`Shift ${a[j]} one place left`);await step(my)}a.pop();draw();say(`Deleted ${d} from index ${i}. Shifting makes this O(n).`)});
+ B('Update',async()=>{const i=gi(a.length-1),v=gv();if(i==null||v==null)return;a[i]=v;draw([i]);say(`Set index ${i} to ${v}: O(1).`)},1);
+ B('Get',async()=>{const i=gi(a.length-1);if(i==null)return;draw([],i);say(`Index ${i} holds ${a[i]}. Direct access is O(1).`)},1);
+ B('Search',async my=>{const v=gv();if(v==null)return;for(let i=0;i<a.length;i++){draw([i]);say(`Is ${a[i]} equal to ${v}?`);await step(my);if(a[i]===v){draw([],i);return say(`Found ${v} at index ${i}.`)}}draw();say(`${v} is not present.`)},1);
+ B('Traverse',async my=>{for(let i=0;i<a.length;i++){draw([i]);say(`Visiting index ${i}: ${a[i]}`);await step(my)}draw();say('Traversal complete: O(n).')},1);
+ B('Reverse',async()=>{a.reverse();draw();say('Reversed in place.')},1);B('Clear',async()=>{a=[];draw();say('Cleared.')},1);
+ draw();say(isA?'An array has a fixed capacity and every item has an index. Reading by index is O(1), but inserting or deleting in the middle shifts items.':'A list grows and shrinks as you add or remove items, and every item still has an index.')}
+mods.List=()=>arrMod('List');mods.Array=()=>arrMod('Array');
+
+function llMod(type){const dbl=type==='Doubly',cir=type==='Circular',MAX=8;let a=[10,20,30];const val=I('value'),pos=I('position');
+ const draw=(h=-1,f=-1)=>{const n=a.length,N='<span class="nul">null</span>',ar=`<span class="arr">${dbl?'⇄':'→'}</span>`,nd=a.map((v,i)=>`<div class="box${i===h?' hi':''}${i===f?' ok':''}">${v}<small>${n===1?'head, tail':i===0?'head':i===n-1?'tail':'&nbsp;'}</small></div>`).join(ar);
+  put('<div class="row">'+(n?(dbl?N+ar:'')+nd+(cir?'':ar+N):N)+'</div>'+(cir&&n?`<div class="loop"><span>${n===1?'the only node points to itself':'tail points back to head'}</span></div>`:''));stats({Nodes:n,Type:type,Head:n?a[0]:'null',Tail:n?a[n-1]:'null'})};
+ const gv=()=>{const x=num(val);if(x==null)say('Enter a value first.');return x},full=()=>{if(a.length>=MAX){say(`Demo limit: ${MAX} nodes.`);return 1}};
+ const walk=async(my,t,rev)=>{const n=a.length;for(let k=0;k<n;k++){const i=rev?n-1-k:k;draw(i);say(`Visiting node ${i} (value ${a[i]})`);await step(my);if(a[i]===t)return i}return -1};
+ B('Insert head',async()=>{const x=gv();if(x==null||full())return;a.unshift(x);draw(0);say(cir?`Inserted ${x} as the new head and the tail now points to it. O(1).`:`Inserted ${x} as the new head. O(1).`)});
+ B('Insert tail',async my=>{const x=gv();if(x==null||full())return;if(!dbl&&!cir)for(let i=0;i<a.length;i++){draw(i);say(`Walking to the last node: ${i}`);await step(my)}a.push(x);draw(a.length-1);say(dbl||cir?`Inserted ${x} using the tail pointer. O(1).`:`Inserted ${x} after walking to the end. O(n).`)});
+ B('Insert at position',async my=>{const x=gv(),p=num(pos);if(x==null)return;if(p==null||p<0||p>a.length)return say(`Enter a position from 0 to ${a.length}.`);if(full())return;for(let i=0;i<p;i++){draw(i);say(`Walking to position ${p}: node ${i}`);await step(my)}a.splice(p,0,x);draw(p);say(`Inserted ${x} at position ${p} by relinking its neighbours.`)});
+ B('Delete head',async()=>{if(!a.length)return say('List is empty.');const x=a.shift();draw();say(cir?`Deleted ${x}. The tail now points to the new head.`:`Deleted head ${x}. O(1).`)},1);
+ B('Delete tail',async my=>{if(!a.length)return say('List is empty.');if(!dbl&&!cir)for(let i=0;i<a.length-1;i++){draw(i);say(`Walking to the second-last node: ${i}`);await step(my)}const x=a.pop();draw();say(cir?`Deleted ${x}. The new tail points back to the head.`:`Deleted tail ${x}.`+(dbl?' O(1) with the tail pointer.':' O(n) because we walked to the second-last node.'))},1);
+ B('Delete value',async my=>{const x=gv();if(x==null)return;const i=await walk(my,x);if(i<0){draw();return say(`${x} not found${cir?' (back at the head, the whole circle was checked)':''}.`)}a.splice(i,1);draw();say(`Deleted ${x} by relinking its neighbours.`)},1);
+ B('Search',async my=>{const x=gv();if(x==null)return;const i=await walk(my,x);if(i<0){draw();return say(`${x} not found${cir?' (back at the head, the whole circle was checked)':''}.`)}draw(-1,i);say(`Found ${x} at position ${i}.`)},1);
+ B('Traverse',async my=>{await walk(my,null);draw();say(cir?'Back at the head: stop here, or the traversal would loop forever.':'Reached null: traversal complete.')},1);
+ if(dbl)B('Traverse backward',async my=>{await walk(my,null,true);draw();say('Followed the prev pointers from tail to head.')},1);
+ B('Reverse',async()=>{a.reverse();draw();say(dbl?'Swapped the next and prev pointers of every node.':'Reversed every pointer so the old tail is now the head.')},1);
+ B('Clear',async()=>{a=[];draw();say('List cleared.')},1);
+ draw();say({Singly:'Each node holds a value and a pointer to the next node. The last node points to null.',Doubly:'Each node has next and prev pointers, so you can walk both ways.',Circular:'The last node points back to the first, so there is no null at the end.'}[type])}
+mods['Singly Linked List']=()=>llMod('Singly');mods['Doubly Linked List']=()=>llMod('Doubly');mods['Circular Linked List']=()=>llMod('Circular');
+
+mods.Stack=()=>{const a=[],CAP=8,inp=I('value');
+ const draw=h=>{put('<div class="col">'+(a.length?a.map((v,i)=>`<div class="box${i===h?' hi':''}">${v}${i===a.length-1?'<small>top</small>':''}</div>`).reverse().join(''):'<span class="nul">Stack is empty</span>')+'</div>');stats({Size:a.length,Capacity:CAP,Top:a.length?a[a.length-1]:'none','Is empty':a.length?'No':'Yes','Is full':a.length>=CAP?'Yes':'No'})};
+ B('Push',async()=>{const v=num(inp);if(v==null)return say('Enter a number first.');if(a.length>=CAP)return say('Stack overflow: the stack is full.');a.push(v);draw(a.length-1);say(`push(${v}): added to the top.`);inp.value=''});
+ B('Pop',async()=>{if(!a.length)return say('Stack underflow: nothing to pop.');const v=a.pop();draw();say(`pop(): removed ${v} from the top.`)},1);
+ B('Peek',async()=>{if(!a.length)return say('Stack is empty.');draw(a.length-1);say(`peek(): top is ${a[a.length-1]}. Nothing removed.`)},1);
+ B('Search',async my=>{const v=num(inp);if(v==null)return say('Enter a number first.');for(let i=a.length-1;i>=0;i--){draw(i);say(`Is ${a[i]} equal to ${v}?`);await step(my);if(a[i]===v)return say(`Found ${v}, ${a.length-1-i} place(s) below the top.`)}draw();say(`${v} is not in the stack.`)},1);
+ B('Clear',async()=>{a.length=0;draw();say('Stack cleared.')},1);
+ draw();say('A stack follows LIFO: last in, first out. Push, pop and peek are all O(1).')};
+
+function queueMod(dq){const a=[],CAP=9,inp=I('value');
+ const draw=h=>{put('<div class="row">'+(a.length?a.map((v,i)=>`<div class="box${i===h?' hi':''}">${v}<small>${a.length===1?'front, rear':i===0?'front':i===a.length-1?'rear':'&nbsp;'}</small></div>`).join('<span class="arr">→</span>'):'<span class="nul">Queue is empty</span>')+'</div>');stats({Size:a.length,Capacity:CAP,Front:a.length?a[0]:'none',Rear:a.length?a[a.length-1]:'none','Is full':a.length>=CAP?'Yes':'No'})};
+ const gv=()=>{const x=num(inp);if(x==null)say('Enter a number first.');else if(a.length>=CAP){say('Queue is full: overflow.');return null}return x};
+ B(dq?'Add rear':'Enqueue',async()=>{const x=gv();if(x==null)return;a.push(x);draw(a.length-1);say(`Added ${x} at the rear.`);inp.value=''});
+ if(dq)B('Add front',async()=>{const x=gv();if(x==null)return;a.unshift(x);draw(0);say(`Added ${x} at the front.`);inp.value=''});
+ B(dq?'Remove front':'Dequeue',async()=>{if(!a.length)return say('Queue is empty: underflow.');const x=a.shift();draw();say(`Removed ${x} from the front.`)},1);
+ if(dq)B('Remove rear',async()=>{if(!a.length)return say('Queue is empty: underflow.');const x=a.pop();draw();say(`Removed ${x} from the rear.`)},1);
+ B('Peek front',async()=>{if(!a.length)return say('Queue is empty.');draw(0);say(`Front is ${a[0]}.`)},1);
+ B('Peek rear',async()=>{if(!a.length)return say('Queue is empty.');draw(a.length-1);say(`Rear is ${a[a.length-1]}.`)},1);
+ B('Clear',async()=>{a.length=0;draw();say('Queue cleared.')},1);
+ draw();say(dq?'A deque (double-ended queue) allows adding and removing at both ends. All four operations are O(1).':'A queue follows FIFO: first in, first out. Enqueue and dequeue are O(1).')}
+mods['Simple Queue']=()=>queueMod(0);mods.Deque=()=>queueMod(1);
+mods['Circular Queue']=()=>{const N=6;let s=Array(N).fill(null),f=0,r=-1,c=0;const inp=I('value');
+ const draw=(h=-1)=>{put('<div class="row">'+s.map((v,i)=>`<div class="box${i===h?' hi':''}${v==null?' dim':''}">${v==null?'·':v}<small>${i}${c&&i===f?' F':''}${c&&i===r?' R':''}</small></div>`).join('')+`</div><div class="loop"><span>rear wraps from index ${N-1} back to 0</span></div>`);stats({Size:c,Capacity:N,'Front index':c?f:'none','Rear index':c?r:'none'})};
+ B('Enqueue',async()=>{const x=num(inp);if(x==null)return say('Enter a number first.');if(c===N)return say('Queue is full: no free slot, even after wrapping around.');const o=r;r=(r+1)%N;s[r]=x;c++;draw(r);say(`rear = (${o} + 1) % ${N} = ${r}. Stored ${x} at index ${r}.`+(r===0&&o===N-1?' The rear wrapped around to the start.':''));inp.value=''});
+ B('Dequeue',async()=>{if(!c)return say('Queue is empty: underflow.');const x=s[f],o=f;s[f]=null;f=(f+1)%N;c--;draw();say(`Removed ${x}. front = (${o} + 1) % ${N} = ${f}.`+(o===N-1?' The front wrapped around to the start.':''))},1);
+ B('Peek front',async()=>{if(!c)return say('Queue is empty.');draw(f);say(`Front is ${s[f]} at index ${f}.`)},1);
+ B('Peek rear',async()=>{if(!c)return say('Queue is empty.');draw(r);say(`Rear is ${s[r]} at index ${r}.`)},1);
+ B('Clear',async()=>{s=Array(N).fill(null);f=0;r=-1;c=0;draw();say('Queue cleared.')},1);
+ draw();say('A circular queue reuses freed slots by wrapping the indexes with the % operator. Enqueue 6 items, dequeue 2, then enqueue again to see the wrap.')};
+
+mods['Binary Search Tree']=mods.BST;mods['AVL Tree']=mods['AVL Tree and Balance Factor'];mods['Compare Algorithms']=mods.Compare;
+mods['Time and Space Complexity']=()=>{const sel=S(Object.keys(CX)),nIn=I('n');nIn.value=100;sel.value='Quick';
+ const f=x=>x>=1e9?x.toExponential(2):Math.round(x).toLocaleString();
+ const calc=()=>{const n=Math.max(2,Math.min(1e6,num(nIn)||100)),k=sel.value,r=CX[k],lab=['Best case','Average case','Worst case','Space'],vs=r.map(s=>OPS[s]?OPS[s](n):null),mx=Math.max(...vs.filter(x=>x!=null));
+  put(`<div style="width:min(740px,78vw)"><h3>${k}, n = ${n.toLocaleString()}</h3>`+r.map((s,i)=>`<div class="cr w"><span>${lab[i]}</span><i style="width:${Math.max(1.5,(vs[i]||0)/mx*100)}%"></i><b>${s}<br>about ${vs[i]==null?'n/a':f(vs[i])}</b></div>`).join('')+'</div>');
+  stats({Algorithm:k,'Input size':n.toLocaleString(),'Worst-case steps':f(vs[2]),'Extra space':f(vs[3])+' units'});
+  say(['BFS','DFS','Kruskal','Prim','Dijkstra'].includes(k)?'For graph algorithms, n is the number of vertices and the graph has about 2n edges.':'Steps are estimates from the formula, not a timing. Use Compare Algorithms for measured results.')};
+ B('Calculate',async()=>calc());sel.onchange=calc;nIn.onchange=calc;
+ const D=[['Array or list','O(1)','O(n)','O(n)','O(n)'],['Singly linked list','O(n)','O(n)','O(1) head, O(n) tail','O(n)'],['Doubly linked list','O(n)','O(n)','O(1) head or tail','O(1) head or tail'],['Circular linked list','O(n)','O(n)','O(1) head or tail','O(1) head'],['Stack','O(n)','O(n)','O(1)','O(1)'],['Queue, circular queue, deque','O(n)','O(n)','O(1)','O(1)'],['Priority queue (heap)','O(1) for min','O(n)','O(log n)','O(log n)'],['BST, average','O(log n)','O(log n)','O(log n)','O(log n)'],['BST, worst case','O(n)','O(n)','O(n)','O(n)'],['AVL tree','O(log n)','O(log n)','O(log n)','O(log n)'],['Graph (adjacency list)','n/a','O(V+E)','O(1) per edge','O(E) per edge']];
+ $('#cx').innerHTML='<h3>How fast each class grows</h3><table><tr><th>n</th><th>log n</th><th>n</th><th>n log n</th><th>n²</th></tr>'+[10,100,1000,10000].map(n=>`<tr><th>${n.toLocaleString()}</th><td>${f(L2(n))}</td><td>${f(n)}</td><td>${f(n*L2(n))}</td><td>${f(n*n)}</td></tr>`).join('')+'</table><h3>All algorithms</h3>'+cxTbl(Object.keys(CX))+'<h3>Data structure operations (space is O(n) for all)</h3><table><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th></tr>'+D.map(r=>'<tr><th>'+r[0]+'</th>'+r.slice(1).map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+'</table>';calc()};
+
+['Bubble','Selection','Insertion','Merge','Quick','Heap','Shell'].forEach(k=>mods[k+' Sort']=()=>sortMod(k));
+['Linear','Binary','Jump','Interpolation'].forEach(k=>mods[k+' Search']=()=>searchMod(k));
+const MENU=[['Data Structures',[['',['List']],['Linked List',['Singly Linked List','Doubly Linked List','Circular Linked List']],['',['Array','Stack']],['Queue',['Simple Queue','Circular Queue','Priority Queue','Deque']],['Tree',['Binary Search Tree','AVL Tree']],['Graph',['Graph Traversal','Minimum Spanning Tree (Kruskal)','Minimum Spanning Tree (Prim)','Dijkstra Shortest Path']]]],['Algorithms',[['Searching',['Linear Search','Binary Search','Jump Search','Interpolation Search']],['Sorting',['Bubble Sort','Selection Sort','Insertion Sort','Merge Sort','Quick Sort','Heap Sort','Shell Sort']]]],['Complexity Analysis',[['',['Time and Space Complexity','Compare Algorithms']]]]];
+const side=$('#side');
+side.innerHTML='<h1>Constellate</h1><p class="tag">Data structures and algorithms, mapped like constellations.</p>'+MENU.map(([s,subs])=>`<h2 class="sec">${s}</h2>`+subs.map(([g,l])=>(g?`<h3 class="sub">${g}</h3>`:'')+l.map(n=>`<button>${n}</button>`).join('')).join('')).join('')+'<div class="by">Made by<b>Zahra Noor Chughtai</b></div>';
+side.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)show(b.textContent)};
+function show(name){run++;busy=false;ctl.innerHTML='';msg.textContent='';$('#stats').innerHTML='';$('#cx').innerHTML='';$('#ttl').textContent=name;[...side.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-current',b.textContent===name));mods[name]()}
+(()=>{const c=$('#sky'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,D,neb,mx=0,my=0,sh=null,nx=3000;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const C=['255,214,170','200,220,255','255,255,255','170,195,255'],st=Array.from({length:280},()=>({c:C[Math.floor(Math.random()*4)],x:Math.random(),y:Math.random(),z:Math.random()*.9+.1,p:Math.random()*6.28,s:Math.random()*.002+.0008}));
+const mw=Array.from({length:800},()=>({t:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)*.1,a:Math.random()*.5+.12,s:Math.random()<.08?1.4:.8})),dust=Array.from({length:560},()=>{const r=.12+Math.random()*.78;return{r,a:Math.floor(Math.random()*2)*Math.PI+r*5.2+.3+(Math.random()-.5)*.12,s:Math.random()*5+2}}),gal=Array.from({length:1700},()=>{const r=Math.pow(Math.random(),.62);return{k:Math.random()<.07,r,a:Math.floor(Math.random()*2)*Math.PI+r*5.2+(Math.random()-.5)*.6*(1-r*.4),s:Math.random()*1.5+.5}});
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;neb=document.createElement('canvas');neb.width=W;neb.height=H;const n=neb.getContext('2d');
+ [[.15,.75,.6,'40,70,160',.28],[.6,.95,.55,'30,60,130',.22],[.85,.25,.5,'150,60,110',.16],[.4,.1,.4,'50,60,120',.18]].forEach(([a,b,r,col,al])=>{const R=r*Math.max(W,H),g=n.createRadialGradient(a*W,b*H,0,a*W,b*H,R);g.addColorStop(0,`rgba(${col},${al})`);g.addColorStop(1,`rgba(${col},0)`);n.fillStyle=g;n.fillRect(0,0,W,H)});
+ n.lineCap='round';for(let i=0;i<9;i++){n.lineWidth=H*(.3-i*.03);n.strokeStyle='rgba(150,165,215,.014)';n.beginPath();n.moveTo(-.05*W,.9*H);n.lineTo(.62*W,-.05*H);n.stroke()}
+ [[.12,.2,-.5],[.45,.32,.8],[.3,.62,.3],[.92,.7,-.2],[.66,.55,.6]].forEach(([a,b,r],i)=>{n.save();n.translate(a*W,b*H);n.rotate(r);n.scale(1,.35);const q=n.createRadialGradient(0,0,0,0,0,20+i*3);q.addColorStop(0,'rgba(255,235,205,.5)');q.addColorStop(1,'rgba(255,235,205,0)');n.fillStyle=q;n.fillRect(-40,-40,80,80);n.restore()});
+ const v=n.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');n.fillStyle=v;n.fillRect(0,0,W,H);if(rm)draw(0)}
+function draw(t){x.setTransform(D,0,0,D,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#02030a';x.fillRect(0,0,W,H);x.drawImage(neb,0,0);x.globalCompositeOperation='lighter';
+ const gx=W*.78+mx*-30,gy=H*.28+my*-18,R=Math.min(W,H)*.42,tl=-.45,ct=Math.cos(tl),sn=Math.sin(tl),g=x.createRadialGradient(gx,gy,0,gx,gy,R*.35);g.addColorStop(0,'rgba(255,225,170,.55)');g.addColorStop(1,'rgba(255,200,150,0)');x.fillStyle=g;x.fillRect(gx-R,gy-R,R*2,R*2);const g2=x.createRadialGradient(gx,gy,0,gx,gy,R*.1);g2.addColorStop(0,'rgba(255,250,235,.95)');g2.addColorStop(1,'rgba(255,230,190,0)');x.fillStyle=g2;x.fillRect(gx-R*.1,gy-R*.1,R*.2,R*.2);
+ const rot=t*.00004;for(const p of gal){const a=p.a+rot*(1.4-p.r),px=Math.cos(a)*p.r*R,py=Math.sin(a)*p.r*R*.42;x.fillStyle=`hsla(${p.k?335:40+p.r*185},${p.k?80:85}%,${86-p.r*30}%,${.75-p.r*.5})`;x.fillRect(gx+px*ct-py*sn,gy+px*sn+py*ct,p.s,p.s)}
+ x.globalCompositeOperation='source-over';x.fillStyle='rgba(2,3,10,.3)';for(const p of dust){const a=p.a+rot*(1.4-p.r),px=Math.cos(a)*p.r*R,py=Math.sin(a)*p.r*R*.42;x.fillRect(gx+px*ct-py*sn,gy+px*sn+py*ct,p.s,p.s*.6)}
+ x.globalCompositeOperation='lighter';const bx=.67*W,by=.85*H,dx=-.67*W-.05*W+.05*W,ex=.62*W-(-.05*W),ey=-.05*H-.9*H,L=Math.hypot(ex,ey),nx_=-ey/L,ny_=ex/L;for(const m of mw){x.fillStyle=`rgba(215,225,255,${m.a})`;x.fillRect(-.05*W+ex*m.t+nx_*m.o*H,.9*H+ey*m.t+ny_*m.o*H,m.s,m.s)}
+ for(const s of st){const a=.45+.55*Math.sin(t*s.s*6+s.p),z=s.z*1.7,px=s.x*W+mx*s.z*26,py=s.y*H+my*s.z*16;x.fillStyle=`rgba(${s.c},${a*(.35+s.z*.65)})`;x.fillRect(px,py,z,z);if(s.z>.94){x.fillStyle=`rgba(${s.c},${a*.35})`;x.fillRect(px-8,py+z/2-.4,16,.8);x.fillRect(px+z/2-.4,py-8,.8,16)}}
+ if(!rm){if(!sh&&t>nx)sh={x:Math.random()*W*.7,y:Math.random()*H*.35,l:0};if(sh){const k=sh.l++,X=sh.x+k*11,Y=sh.y+k*5,gr=x.createLinearGradient(X,Y,X-110,Y-50);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.strokeStyle=gr;x.lineWidth=1.6;x.beginPath();x.moveTo(X,Y);x.lineTo(X-110,Y-50);x.stroke();if(k>50){sh=null;nx=t+5000+Math.random()*6000}}}
+ x.globalCompositeOperation='source-over'}
+addEventListener('resize',size);size();if(!rm){const loop=t=>{draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}else draw(0)})();
+show('List');
+</script>
+</body>
+</html>
